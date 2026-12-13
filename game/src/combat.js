@@ -1,0 +1,5 @@
+import {dist} from './board.js';import {terrainAt} from './maps.js';
+export function forecast(map,a,b,ability='attack'){const t=terrainAt(map,b.x,b.y),hill=terrainAt(map,a.x,a.y)==='hill'?5:0,hit=Math.max(35,Math.min(98,a.hit+(t==='forest'?-15:t==='fort'?-12:0)+hill)),damage=Math.max(1,a.damage+(ability==='pierce'?5:ability==='fireball'?3:0)-(b.guard||0)),crit=8+(hill?5:0);return{damage,hit,crit,counter:dist(a,b)<=b.maxRange?Math.max(1,b.damage-(t==='fort'?3:0)):0,terrain:t}}
+export function roll(seed){seed.value=(seed.value*1664525+1013904223)>>>0;return seed.value/4294967296}
+export function resolveAttack(map,a,b,seed,ability='attack'){const f=forecast(map,a,b,ability),r=roll(seed);if(r>f.hit/100)return{hit:false,damage:0,reason:f.terrain==='forest'?'evaded in the trees':'strike went wide',forecast:f};const crit=roll(seed)<f.crit/100,damage=f.damage*(crit?2:1);b.hp=Math.max(0,b.hp-damage);return{hit:true,crit,damage,reason:crit?'critical hit':'clean hit',forecast:f}}
+export function applyStatus(unit,type,n=1){unit[type]=Math.max(unit[type]||0,n)}
